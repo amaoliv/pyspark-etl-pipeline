@@ -1,41 +1,39 @@
 import os
 import sys
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, substring, to_date
-
+import extract, buffer, transform 
 
 os.environ["PYSPARK_PYTHON"] = sys.executable
 os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
-spark = SparkSession.builder.getOrCreate()
+spark = SparkSession.builder \
+        .appName("ETLPipeline") \
+        .getOrCreate()
 
 spark.sparkContext.setLogLevel("ERROR")
 
 def etl_pipeline(clientes_path: str, vendas_path: str):
     try:
-        vendas_raw_df = spark.read.text(vendas_path)
+        # Extract raw data
+        clientes_raw_df = extract.read_csv(clientes_path)
+        vendas_raw_df = extract.read_txt(vendas_path)
 
-        vendas_staging_df = vendas_raw_df.select(
-                    substring(col("value"), 1, 5).cast("int").alias("venda_id"),
-                    substring(col("value"), 6, 5).cast("int").alias("cliente_id"),
-                    substring(col("value"), 11, 5).cast("int").alias("produto_id"),
-                    
-                    (substring(col("value"), 16, 8) /100)
-                    .cast("decimal(8,2)")
-                    .alias("valor"),
-                    
-                    to_date(substring(col("value"), 24, 8)
-                        .cast("string"),"yyyyMMdd")
-                        .alias("data_venda"))
-        
+        # Load to staging area, clean and validate data
+        vendas_staging_df = buffer.stage_vendas(vendas_raw_df)
+        clientes_staging_df = buffer.stage_clientes(clientes_raw_df)
+
         vendas_staging_df.show()
+        clientes_staging_df.show()
 
+        # Transform and deliver to target
+        resumo_clientes = transform.generate_resumo_clientes()
+     
+        balanco_produtos = transform.generate_balanco_produtos()
+            
     except Exception as e:
         return "Error in ETL pipeline: {e}"
     
-    return vendas_staging_df
-
-
+    return []
 
 if __name__ == "__main__":
     clientes =  "src/raw/clientes.csv"
