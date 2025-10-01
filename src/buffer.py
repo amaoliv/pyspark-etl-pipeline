@@ -14,7 +14,7 @@ def stage_vendas(raw_df):
                         .cast("string"),"yyyyMMdd")
                         .alias("data_venda"))    
     
-    df.write.parquet("/temp/output/staging/vendas.parquet")
+    df.write.parquet("/temp/output/staging/vendas.parquet", mode="overwrite")
 
 
 def stage_clientes(raw_df):
@@ -22,4 +22,4 @@ def stage_clientes(raw_df):
                     col("cliente_id").cast("int").alias("cliente_id"),
                     col("nome").cast("string").alias("nome_cliente"),
                     )   
-    df.write.parquet("/temp/output/staging/clientes.parquet")
+    df.write.parquet("/temp/output/staging/clientes.parquet", mode="overwrite")
