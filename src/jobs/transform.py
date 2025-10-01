@@ -26,10 +26,12 @@ def generate_resumo_clientes():
     # Join with clientes to get client names and select final columns
     df_final = df3.join(df, "cliente_id").withColumnRenamed("nome_cliente", "nome") \
     .withColumnRenamed("qtd_total_vendas", "quantidade_vendas") \
-    .withColumnRenamed("valor_total", "total_vendas").select("cliente_id", "nome", "total_vendas", "quantidade_vendas", "ticket_medio")
+    .withColumnRenamed("valor_total", "total_vendas").select("cliente_id", "nome", "total_vendas", "quantidade_vendas", "ticket_medio", "data_venda")
    
-    df_final.write.parquet("/temp/output/target/resumo_clientes.parquet", mode="overwrite")
-
+    df_final.write \
+    .mode("overwrite") \
+    .partitionBy("data_venda") \
+    .parquet("/temp/output/target/resumo_clientes.parquet")
     
 def generate_balanco_produtos():
     pass
