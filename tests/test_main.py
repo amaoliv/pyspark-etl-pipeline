@@ -22,4 +22,13 @@ class TestMain:
         assert "produto_id" in result.columns
         assert "valor" in result.columns
         assert "data_venda" in result.columns
-        
+        assert result.schema["venda_id"].dataType.simpleString() == "int"
+        assert result.schema["cliente_id"].dataType.simpleString() == "int"
+        assert result.schema["produto_id"].dataType.simpleString() == "int"
+        assert result.schema["valor"].dataType.simpleString() == "decimal(8,2)"
+        assert result.schema["data_venda"].dataType.simpleString() == "date"
+
+
+
+
+
