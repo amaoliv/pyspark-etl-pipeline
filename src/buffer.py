@@ -13,11 +13,13 @@ def stage_vendas(raw_df):
                     to_date(substring(col("value"), 24, 8)
                         .cast("string"),"yyyyMMdd")
                         .alias("data_venda"))    
-    return df
+    
+    df.write.parquet("/temp/output/staging/vendas.parquet")
+
 
 def stage_clientes(raw_df):
     df = raw_df.select(
                     col("cliente_id").cast("int").alias("cliente_id"),
                     col("nome").cast("string").alias("nome_cliente"),
                     )   
-    return df
+    df.write.parquet("/temp/output/staging/clientes.parquet")

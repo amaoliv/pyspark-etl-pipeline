@@ -1,10 +1,9 @@
-from pyspark.sql import SparkSession
+from spark_session import get_spark
 
-spark = SparkSession.builder \
-        .appName("Buffer") \
-        .getOrCreate()
+spark = get_spark()
 
 def read_csv(path):
+
     return spark.read.option("header", True).csv(path)
 
 

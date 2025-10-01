@@ -1,6 +1,12 @@
 from pyspark.sql.functions import col, when
+from spark_session import get_spark 
 
-def generate_resumo_clientes(vendas_staging_df, clientes_staging_df):
+spark = get_spark()
+
+def generate_resumo_clientes():
+
+    vendas_staging_df = spark.read.parquet("/temp/output/staging/vendas.parquet")
+    clientes_staging_df = spark.read.parquet("/temp/output/staging/clientes.parquet")
 
     # Join vendas and clientes on cliente_id
     df = vendas_staging_df.join(clientes_staging_df, "cliente_id")
@@ -22,7 +28,7 @@ def generate_resumo_clientes(vendas_staging_df, clientes_staging_df):
     .withColumnRenamed("qtd_total_vendas", "quantidade_vendas") \
     .withColumnRenamed("valor_total", "total_vendas").select("cliente_id", "nome", "total_vendas", "quantidade_vendas", "ticket_medio")
    
-    return df_final
+    df_final.write.parquet("/temp/output/target/resumo_clientes.parquet")
 
     
 def generate_balanco_produtos():
