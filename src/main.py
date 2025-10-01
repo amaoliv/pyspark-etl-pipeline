@@ -1,5 +1,6 @@
-import extract, buffer, transform 
+from jobs import extract, transform 
 from spark_session import get_spark 
+import buffer
 
 spark = get_spark()
 
@@ -14,10 +15,12 @@ def etl_pipeline(clientes_path: str, vendas_path: str):
         buffer.stage_vendas(vendas_raw_df)
         buffer.stage_clientes(clientes_raw_df)
 
-        # Transform and deliver to target
+        # Transform 
         transform.generate_resumo_clientes()
         df = spark.read.parquet("/temp/output/target/resumo_clientes.parquet")
         df.show()
+
+        # Load to target area
 
 
         #balanco_produtos = transform.generate_balanco_produtos(vendas_staging_df, clientes_staging_df)
