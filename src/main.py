@@ -22,7 +22,6 @@ def etl_pipeline(clientes_path: str, vendas_path: str):
         # Load to target area
         load.ingest()
     
-
         spark.stop()
 
     except Exception as e:
