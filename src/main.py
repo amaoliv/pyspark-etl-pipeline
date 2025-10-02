@@ -1,4 +1,4 @@
-from jobs import extract, transform 
+from jobs import extract, transform, load
 from spark_session import get_spark 
 import buffer
 
@@ -17,19 +17,17 @@ def etl_pipeline(clientes_path: str, vendas_path: str):
 
         # Transform 
         transform.generate_resumo_clientes()
-        df = spark.read.parquet("/temp/output/target/resumo_clientes.parquet")
-        df.show()
-
-        # Load to target area
-
-
-        #balanco_produtos = transform.generate_balanco_produtos(vendas_staging_df, clientes_staging_df)
+        transform.generate_balanco_produtos()
         
+        # Load to target area
+        load.ingest()
+    
+
         spark.stop()
+
     except Exception as e:
         return "Error in ETL pipeline: {e}"
     
-    return []
 
 if __name__ == "__main__":
     clientes =  "src/raw/clientes.csv"
