@@ -4,11 +4,12 @@ from pyspark.sql.functions import col
 
 spark = get_spark()
 
-def ingest():
+def ingest_curated_data():
     try:
         df = spark.read.parquet("/temp/output/target/resumo_clientes.parquet")
         df2 = spark.read.parquet("/temp/output/target/balanco_produtos.parquet")
 
+        # Export to Excel with separate sheets for each date
         dates_df = df.select("data_venda").distinct().orderBy("data_venda")
 
         with pd.ExcelWriter("resumo_etl.xlsx") as writer:

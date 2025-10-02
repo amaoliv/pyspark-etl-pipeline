@@ -15,12 +15,12 @@ def etl_pipeline(clientes_path: str, vendas_path: str):
         buffer.stage_vendas(vendas_raw_df)
         buffer.stage_clientes(clientes_raw_df)
 
-        # Transform 
+        # Transform and curate data
         transform.generate_resumo_clientes()
         transform.generate_balanco_produtos()
         
         # Load to target area
-        load.ingest()
+        load.ingest_curated_data()
     
         spark.stop()
 

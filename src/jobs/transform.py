@@ -28,11 +28,11 @@ def generate_resumo_clientes():
         ).otherwise(0)  )
 
         # Join with clientes to get client names and select final columns
-        df_final = df3.join(df, "cliente_id").withColumnRenamed("nome_cliente", "nome") \
+        df_curated = df3.join(df, "cliente_id").withColumnRenamed("nome_cliente", "nome") \
         .withColumnRenamed("qtd_total_vendas", "quantidade_vendas") \
         .withColumnRenamed("valor_total", "total_vendas").select("cliente_id", "nome", "total_vendas", "quantidade_vendas", "ticket_medio", "data_venda")
     
-        df_final.write \
+        df_curated.write \
         .mode("overwrite") \
         .partitionBy("data_venda") \
         .parquet("/temp/output/target/resumo_clientes.parquet")
@@ -57,9 +57,9 @@ def generate_balanco_produtos():
         ).otherwise(0)  )
 
         # Join with original df to get sale date and select final columns
-        df_final = df3.join(df, "produto_id").select("produto_id", "total_vendas_produto", "quantidade_vendas_produto", "ticket_medio_produto", "data_venda")
+        df_curated = df3.join(df, "produto_id").select("produto_id", "total_vendas_produto", "quantidade_vendas_produto", "ticket_medio_produto", "data_venda")
 
-        df_final.write \
+        df_curated.write \
         .mode("overwrite") \
         .partitionBy("data_venda") \
         .parquet("/temp/output/target/balanco_produtos.parquet")
